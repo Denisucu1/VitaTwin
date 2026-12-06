@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: vitatwin-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vitatwin
+      POSTGRES_PASSWORD: vitatwin_dev
+      POSTGRES_DB: vitatwin
+    ports:
+      - "5434:5432"
+    volumes:
+      - vitatwin_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vitatwin -d vitatwin"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: vitatwin-redis
+    restart: unless-stopped
+    ports:
+      - "6381:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  vitatwin_pgdata:
