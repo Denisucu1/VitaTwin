@@ -29,5 +29,31 @@ services:
       timeout: 3s
       retries: 5
 
+  backend:
+    build: ./backend
+    container_name: vitatwin-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://vitatwin:vitatwin_dev@postgres:5432/vitatwin
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: vitatwin-change-me-in-production-super-secret-32-chars
+      FIELD_ENCRYPTION_SECRET: vitatwin-aes-fernet-field-encryption-secret-key
+    ports:
+      - "8001:8001"
+
+  frontend:
+    build: ./frontend
+    container_name: vitatwin-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5174:80"
+
 volumes:
   vitatwin_pgdata:
